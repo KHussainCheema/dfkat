@@ -1,0 +1,263 @@
+# Android
+# Build your Android project with Gradle.
+# Add steps that test, sign, and distribute the APK, save build artifacts, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/android
+
+trigger:
+  branches:
+    include:
+      - stagingBranch
+      - devlopmentBranch
+      - pseudoMaster
+
+pr: none
+variables:
+  - name: ENVIRONMENT
+    ${{ if eq(variables['Build.SourceBranchName'], 'stagingBranch') }}:
+      value: 'staging'
+    ${{ if eq(variables['Build.SourceBranchName'], 'devlopmentBranch') }}:
+      value: 'acceptance'
+    ${{ if eq(variables['Build.SourceBranchName'], 'pseudoMaster') }}:
+      value: 'production'
+
+  - name: BUNDLE_ID
+    ${{ if eq(variables['Build.SourceBranchName'], 'pseudoMaster') }}:
+      value: 'com.techswivel.baseproject'
+    ${{ else }}:
+      value: 'com.techswivel.baseproject.$(ENVIRONMENT)'
+
+  - name: appSpecificId
+    ${{ if eq(variables['Build.SourceBranchName'], 'stagingBranch') }}:
+      value: '123456789' # Staging App ID
+    ${{ if eq(variables['Build.SourceBranchName'], 'devlopmentBranch') }}:
+      value: '123456789' # Acceptance App ID
+    ${{ if eq(variables['Build.SourceBranchName'], 'pseudoMaster') }}:
+      value: '123456789' # Production App ID
+
+  - name: buildNumber
+    value: $[ counter(variables['BuildNumber'], 1) ]
+
+name: $[format('BaseProject-{0}-{1}', variables['buildNumber'], variables['environment'])]
+
+jobs:
+  # ========================== iOS Android ==========================
+  - job: Build_Android
+    displayName: 'Build Base React Native Android Application'
+    pool:
+      vmImage: 'macos-latest' # Use macOS for Android builds
+    timeoutInMinutes: 180  # ⏳ Increase timeout if needed
+    steps:
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '18.x'
+        displayName: 'Install Node.js'
+
+      - script: |
+          npm install
+        displayName: 'Install Dependencies'
+
+          # ✅ Install Firebase CLI
+      - script: |
+          npm install -g firebase-tools
+        displayName: 'Install Firebase CLI'
+      
+      - task: DownloadSecureFile@1
+        name: keystoreFile
+        inputs:
+          secureFile: '$(ANDROID_KEYSTORE_FILE)' # Name of the uploaded .jks file
+
+          # ✅ Download the service account JSON
+      - task: DownloadSecureFile@1
+        name: firebaseStagingServiceKey
+        condition: eq(variables['ENVIRONMENT'], 'staging')
+        inputs:
+          secureFile: "$(Firebase_Staging_Service_Account)"
+
+      - task: DownloadSecureFile@1
+        name: firebaseAcceptanceServiceKey
+        condition: eq(variables['ENVIRONMENT'], 'acceptance')
+        inputs:
+          secureFile: "$(Firebase_Acceptance_Service_Account)"
+
+      - task: DownloadSecureFile@1
+        name: firebaseProductionServiceKey
+        condition: eq(variables['ENVIRONMENT'], 'production')
+        inputs:
+          secureFile: "$(Firebase_Production_Service_Account)"
+          
+      - script: |
+            export GOOGLE_APPLICATION_CREDENTIALS="$(firebaseStagingServiceKey.secureFilePath)"
+            echo "Checking authentication..."
+            cat $GOOGLE_APPLICATION_CREDENTIALS  # Debugging: Ensure the file is accessible
+            firebase projects:list --json
+        displayName: "Set Staging Firebase Credentials"
+        condition: eq(variables['ENVIRONMENT'], 'staging')
+
+      - script: |
+            export GOOGLE_APPLICATION_CREDENTIALS="$(firebaseAcceptanceServiceKey.secureFilePath)"
+            echo "Checking authentication..."
+            cat $GOOGLE_APPLICATION_CREDENTIALS  # Debugging: Ensure the file is accessible
+            firebase projects:list --json
+        displayName: "Set Acceptance Firebase Credentials"
+        condition: eq(variables['ENVIRONMENT'], 'acceptance')
+
+      - script: |
+            export GOOGLE_APPLICATION_CREDENTIALS="$(firebaseProductionServiceKey.secureFilePath)"
+            echo "Checking authentication..."
+            cat $GOOGLE_APPLICATION_CREDENTIALS  # Debugging: Ensure the file is accessible
+            firebase projects:list --json
+        displayName: "Set Production Firebase Credentials"
+        condition: eq(variables['ENVIRONMENT'], 'production')
+
+
+      - script: |
+          cd android
+              ./gradlew clean
+              ./gradlew assemble$(ENVIRONMENT)Release -PversionCode=$(buildNumber)
+        displayName: 'Build Android APK'
+
+      - script: |
+          cd android
+              ./gradlew clean
+              ./gradlew bundle$(ENVIRONMENT)Release -PversionCode=$(buildNumber)
+        displayName: 'Build Android AAB'
+        condition: eq(variables['ENVIRONMENT'], 'production')
+
+
+      - script: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$(firebaseAcceptanceServiceKey.secureFilePath)"
+            firebase appdistribution:distribute $(Build.SourcesDirectory)/build/app/outputs/flutter-apk/app-$(ENVIRONMENT)-release.apk \
+                --app "$(Firebase_Acceptance_App)" \
+                --groups "Techswivel" \
+                --release-notes "$(Build.SourceVersionMessage)" \
+                --debug
+        displayName: "Distribute Acceptance App"
+        condition: eq(variables['ENVIRONMENT'], 'acceptance')
+          
+      - script: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$(firebaseStagingServiceKey.secureFilePath)"
+            firebase appdistribution:distribute $(Build.SourcesDirectory)/build/app/outputs/flutter-apk/app-$(ENVIRONMENT)-release.apk \
+                --app "$(Firebase_Staging_app)" \
+                --groups "Techswivel" \
+                --release-notes "$(Build.SourceVersionMessage)" \
+                --debug
+        displayName: "Distribute Staging App"
+        condition: eq(variables['ENVIRONMENT'], 'staging')
+
+      - script: |
+          export GOOGLE_APPLICATION_CREDENTIALS="$(firebaseProductionServiceKey.secureFilePath)"
+            firebase appdistribution:distribute $(Build.SourcesDirectory)/build/app/outputs/flutter-apk/app-$(ENVIRONMENT)-release.apk \
+                --app "$(Firebase_Production_App)" \
+                --groups "Techswivel" \
+                --release-notes "$(Build.SourceVersionMessage)" \
+                --debug
+        displayName: "Distribute Production App"
+        condition: eq(variables['ENVIRONMENT'], 'production')
+
+  # ========================== iOS JOB ==========================
+
+  - job: Build_iOS
+    displayName: 'Build Base React Native iOS Application'
+    pool:
+      vmImage: 'macos-latest' # Use macOS for iOS builds
+    timeoutInMinutes: 180  # ⏳ Increase timeout if needed
+
+    steps:
+
+      - task: NodeTool@0
+        inputs:
+          versionSpec: '18.x'
+        displayName: 'Install Node.js'
+
+      - script: |
+            sudo xcode-select -switch /Applications/Xcode_16.1.0.app
+            xcode-select -print-path
+            xcodebuild -version
+        displayName: 'Set Latest Xcode 16.1'
+
+      - script: |
+          npm install
+          npx pod-install ios
+        displayName: 'Install Dependencies'
+
+      - task: InstallAppleCertificate@2
+        inputs:
+          certSecureFile: '$(APPLE_DIST_CERTIFICATE)' # Secure file containing the .p12 certificate
+          certPwd: '$(APPLE_CERTIFICATE_PASSWORD)' # Password for the .p12 certificate
+          keychain: 'temp'
+          deleteCert: true
+
+      - task: InstallAppleProvisioningProfile@1
+        condition: eq(variables['ENVIRONMENT'], 'acceptance')
+        inputs:
+          provisioningProfileLocation: 'secureFiles'
+          provProfileSecureFile: '$(DIST_PROVISIONING_ACCEPTANCE_PROFILE)'
+          removeProfile: true
+
+      - task: InstallAppleProvisioningProfile@1
+        condition: eq(variables['ENVIRONMENT'], 'staging')
+        inputs:
+          provisioningProfileLocation: 'secureFiles'
+          provProfileSecureFile: '$(DIST_PROVISIONING_STAGING_PROFILE)'
+          removeProfile: true
+
+      - task: InstallAppleProvisioningProfile@1
+        condition: eq(variables['ENVIRONMENT'], 'production')
+        inputs:
+          provisioningProfileLocation: 'secureFiles'
+          provProfileSecureFile: '$(DIST_PROVISIONING_PRODUCTION_PROFILE)'
+          removeProfile: true
+
+      - script: |
+          export PATH="$PATH:`pwd`/flutter/bin"
+          xcodebuild -workspace ios/Runner.xcworkspace \
+               -scheme $(ENVIRONMENT) \
+               -sdk iphoneos \
+               -configuration Release-$(ENVIRONMENT) \
+               -archivePath build/Runner.xcarchive \
+               COMPILER_INDEX_STORE_ENABLE=NO \
+               -quiet \
+               archive
+        displayName: 'Archive iOS App'
+
+      - script: |
+          export PATH="$PATH:`pwd`/flutter/bin"
+          xcodebuild -exportArchive \
+                     -archivePath build/Runner.xcarchive \
+                     -exportOptionsPlist ios/AcceptanceExportOptions.plist \
+                     -exportPath build/ios
+        displayName: 'Export Acceptance IPA'
+        condition: eq(variables['ENVIRONMENT'], 'acceptance')
+        
+      - script: |
+          export PATH="$PATH:`pwd`/flutter/bin"
+          xcodebuild -exportArchive \
+                     -archivePath build/Runner.xcarchive \
+                     -exportOptionsPlist ios/StagingExportOptions.plist \
+                     -exportPath build/ios
+        displayName: 'Export Staging IPA'
+        condition: eq(variables['ENVIRONMENT'], 'staging')
+
+      - script: |
+          export PATH="$PATH:`pwd`/flutter/bin"
+          xcodebuild -exportArchive \
+                     -archivePath build/Runner.xcarchive \
+                     -exportOptionsPlist ios/ProductionExportOptions.plist \
+                     -exportPath build/ios
+        displayName: 'Export Production IPA'
+        condition: eq(variables['ENVIRONMENT'], 'production')
+
+      - task: AppStoreRelease@1
+        inputs:
+          authType: 'ApiKey'
+          apiKeyId: '$(API_KEY_ID)'
+          apiKeyIssuerId: '$(API_ISSUER_ID)'
+          apitoken: '$(API_P8_TOKEN)'
+          releaseTrack: 'TestFlight'
+          appIdentifier: '$(BUNDLE_ID)'
+          appType: 'iOS'
+          ipaPath: 'build/ios/*.ipa'
+          shouldSkipWaitingForProcessing: true
+          appSpecificId: '$(appSpecificId)'
+          releaseNotes: '$(Build.SourceVersionMessage)'
+          testFlightGroups: 'Techswivel'

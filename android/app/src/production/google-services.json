@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "412151269953",
+    "firebase_url": "https://webshop-deinbioshop.firebaseio.com",
+    "project_id": "webshop-deinbioshop",
+    "storage_bucket": "webshop-deinbioshop.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:412151269953:android:23e60eb7f18f83c7f294c0",
+        "android_client_info": {
+          "package_name": "com.techswivel.dfaktfahrerapp.production"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDZb12_ikCdl0G_VAtdc2yBWx5lIp_Q3Bk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

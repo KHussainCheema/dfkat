@@ -1,0 +1,48 @@
+{
+    "response": {
+      "status": true,
+      "data": {
+        "school": [
+          {
+            "id": 1,
+            "title": "Primary and Secondary School",
+            "isSelected": false,
+            "schoolType": "COLLEGE"
+          },
+          {
+            "id": 2,
+            "title": "University",
+            "isSelected": true,
+            "schoolType": "SCHOOL"
+          }
+        ],
+        "major": [
+          {
+            "id": 1,
+            "title": "Computer Science",
+            "isSelected": true
+          },
+          {
+            "id": 2,
+            "title": "Mathematics",
+            "isSelected": false
+          }
+        ],
+        "allCourses": {
+          "requestStatus": "PENDING/ACCEPTED/REJECTED",
+          "courses": [
+            {
+              "id": 1,
+              "isSelected": true,
+              "title": "Introduction to Computer"
+            },
+            {
+              "id": 2,
+              "isSelected": true,
+              "title": "Reading"
+            }
+          ]
+        }
+      }
+    }
+  }

@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "441460100791",
+    "firebase_url": "https://dfaktfahrerapp-staging.firebaseio.com",
+    "project_id": "dfaktfahrerapp-staging",
+    "storage_bucket": "dfaktfahrerapp-staging.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:441460100791:android:90ae2b15457a068e75c732",
+        "android_client_info": {
+          "package_name": "com.techswivel.dfaktfahrerapp.staging"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYDJmT91lK_DwWD76gFDVsE4_Z1_FRrYg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:441460100791:android:4ac56e567bdd843d75c732",
+        "android_client_info": {
+          "package_name": "com.ts.task10firstlogin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYDJmT91lK_DwWD76gFDVsE4_Z1_FRrYg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

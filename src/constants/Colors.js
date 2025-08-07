@@ -1,0 +1,22 @@
+export const Colors = {
+  whiteColor: "white",
+  greyColor: "grey",
+  lightGreyColor: "#ecf0f1",
+  navyBlueColor: "#6a51ae",
+  loaderBackground: "rgba(0, 0, 0, 0.3)",
+  greenColor: "green",
+  inputBorder_D0D5DD: "#D0D5DD",
+  textColor_344054: "#344054",
+  primaryYellow_F9AC19: "#F9AC19",
+  black_00000: "#000000",
+  navyBlue_2A2E43: "#2A2E43",
+  grey_C7C7C7: "#C7C7C7",
+  transparentClr: "transparent",
+  cream_F9F9F9: "#F9F9F9",
+  red_clr: "red",
+  grey_333:"#333",
+  grey_999:"#999",
+  white_fff:'#fff',
+  sandCream_F9EBD1:'#F9EBD1',
+  
+};

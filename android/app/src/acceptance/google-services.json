@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "532363126374",
+    "firebase_url": "https://dfaktfahrerapp-acceptance.firebaseio.com",
+    "project_id": "dfaktfahrerapp-acceptance",
+    "storage_bucket": "dfaktfahrerapp-acceptance.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:532363126374:android:fb7c680d8eeb4cac596fa7",
+        "android_client_info": {
+          "package_name": "com.techswivel.dfaktfahrerapp.acceptance"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBYoqFf16Q7OFBk-PUWqHHC-azeP-CaTU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
